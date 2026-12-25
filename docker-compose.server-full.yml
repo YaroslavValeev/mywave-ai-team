@@ -10,6 +10,10 @@ services:
       context: .
       dockerfile: Dockerfile
       target: full
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-unknown}
+        APP_BUILD_TIMESTAMP: ${APP_BUILD_TIMESTAMP:-unknown}
     environment:
       ORCHESTRATION_ENGINE: ${ORCHESTRATION_ENGINE:-auto}
       ORCHESTRATION_ALLOW_FALLBACK: ${ORCHESTRATION_ALLOW_FALLBACK:-true}

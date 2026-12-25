@@ -338,6 +338,29 @@ def run_sync_orchestration(
         )
         return {"ok": True, "status": "WAIT_OWNER", "report_path": None, "summary": summary}
 
+    # Повторный sync/API/Telegram run после суда не должен заново исполнять команду,
+    # пока владелец не принял решение или не отправил миссию на rework.
+    if getattr(task, "status", None) == "WAIT_OWNER":
+        summary = (getattr(task, "summary", None) or "")[:limit]
+        logger.info(
+            "WAIT_OWNER_EARLY_RETURN task_id=%s source=%s reason=repeat_wait_owner",
+            task_id,
+            source,
+        )
+        log_audit(
+            repo,
+            "wait_owner_early_return",
+            task_id=task_id,
+            payload={"source": source, "reason": "repeat_wait_owner"},
+        )
+        return {
+            "ok": True,
+            "status": "WAIT_OWNER",
+            "report_path": getattr(task, "report_path", None),
+            "summary": summary,
+            "reason": "wait_owner",
+        }
+
     if control:
         control.set_phase("triage", message="Координатор определяет маршрут и тип задачи.", current_step="COORDINATOR")
         control.check_cancelled()

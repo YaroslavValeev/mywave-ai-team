@@ -12,6 +12,8 @@ services:
       dockerfile: Dockerfile
       target: ${DOCKER_BUILD_TARGET:-lite}
       args:
+        APP_VERSION: ${APP_VERSION:-dev}
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-unknown}
         APP_BUILD_TIMESTAMP: ${APP_BUILD_TIMESTAMP:-unknown}
     env_file:
       - .env
