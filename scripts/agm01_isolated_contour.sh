@@ -37,8 +37,11 @@ echo "artifacts=$ARTIFACTS_DIR"
 echo "engine=$ORCHESTRATION_ENGINE"
 echo "commit=$APP_COMMIT_SHA"
 
+bash "$AGM01_BASE/scripts/agm01_check_scripts.sh" | tee "$CONTOUR_DIR/logs/script-syntax.txt"
+
 "$PYTHON" -m pytest \
   tests/test_agm01_acceptance.py \
+  tests/test_agm01_scripts.py \
   tests/test_e2e_api_flow.py \
   tests/test_gate_wait_owner.py \
   tests/test_crewai_bridge_config.py \

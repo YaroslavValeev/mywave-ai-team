@@ -139,14 +139,16 @@
 Полный `pytest tests/` на этой среде (Python 3.12, SQLite, без production DB):
 
 ```text
-380 passed, 4 skipped
+390 passed, 4 skipped
 ```
 
 Контур AGM-01:
 
 ```text
-55 passed
+65 passed
 ```
+
+Плюс `bash scripts/agm01_check_scripts.sh`: `bash -n` и разбор Python-фрагментов.
 
 Команда: `bash scripts/agm01_isolated_contour.sh`
 
@@ -189,6 +191,8 @@
 - `scripts/agm01_isolated_contour.sh`
 - `scripts/agm01_readonly_runtime_audit.sh`
 - `scripts/agm01_owner_manual_approve.sh`
+- `scripts/agm01_check_scripts.sh`
+- `tests/test_agm01_scripts.py`
 - `app/orchestrator/sync_run.py`
 - `Dockerfile`, `docker-compose.yml`, `docker-compose.server-full.yml`, `.env.example`
 
@@ -307,6 +311,8 @@ cd /opt/mywave/ai-team
 bash scripts/agm01_readonly_runtime_audit.sh
 ```
 
+Read-only скрипт передаёт Python в контейнер через quoted heredoc и `docker exec -i`, без `python -c` и без экранирования кавычек.
+
 Если скрипта ещё нет на сервере, достаточно:
 
 ```bash
@@ -322,14 +328,23 @@ curl -s -H "X-API-Key: $OWNER_API_KEY" https://agm.mywavewake.ru/api/system/heal
 
 ### B. Ручной Approve в тестовой среде
 
-На машине Owner, из каталога репозитория этой ветки:
+Запускать **только из чистой изолированной копии** этой ветки: без реального `.env` и без боевых токенов в окружении. Production `.env` в этот каталог не копировать.
+
+Скрипт сам проверяет изоляцию и отказывается стартовать, если найден `.env` / токен / production-признак:
 
 ```bash
+bash scripts/agm01_owner_manual_approve.sh --guard-only
 bash scripts/agm01_owner_manual_approve.sh
 ```
 
+Синтаксис shell и Python-фрагмента read-only скрипта:
+
+```bash
+bash scripts/agm01_check_scripts.sh
+```
+
 1. Открыть http://127.0.0.1:18080/login
-2. Пароль тестового контура: значение `OWNER_API_KEY` (по умолчанию локальный `agm01-local-only`)
+2. Пароль тестового контура: локальный `agm01-local-only`
 3. Открыть Office / миссию
 4. Создать задачу:  
    `Составить план организации учебного соревнования, без внешних отправок и изменения реальных систем`

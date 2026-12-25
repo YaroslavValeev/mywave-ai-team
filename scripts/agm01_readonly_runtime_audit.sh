@@ -22,16 +22,36 @@ if command -v docker >/dev/null 2>&1; then
     docker inspect "$CONTAINER" --format 'image_id={{.Image}} created={{.Created}} started={{.State.StartedAt}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}'
     docker inspect "$CONTAINER" --format 'revision_label={{index .Config.Labels "org.opencontainers.image.revision"}} version_label={{index .Config.Labels "org.opencontainers.image.version"}} created_label={{index .Config.Labels "org.opencontainers.image.created"}}'
     echo "-- non-secret runtime env --"
-    docker exec "$CONTAINER" python -c 'import os
-keys=["APP_VERSION","APP_COMMIT_SHA","APP_BUILD_TIMESTAMP","APP_ENVIRONMENT","ORCHESTRATION_ENGINE","ORCHESTRATION_ALLOW_FALLBACK","DOCKER_BUILD_TARGET","LLM_TIER_DEFAULT","CREWAI_MODEL","TELEGRAM_POLLING_ENABLED","TELEGRAM_PROACTIVE_NOTIFY_ENABLED"]
-for k in keys:
-    print(f"{k}={os.getenv(k,\"\")}")
-print("crewai_import="+("yes" if __import__("importlib").util.find_spec("crewai") else "no"))
-print("openai_api_key_set="+("yes" if (os.getenv("OPENAI_API_KEY") or "").strip() else "no"))
-print("openai_base_url_set="+("yes" if (os.getenv("OPENAI_BASE_URL") or "").strip() else "no"))
-print("llm_local_base_url_set="+("yes" if (os.getenv("LLM_LOCAL_BASE_URL") or "").strip() else "no"))
-print("llm_cloud_base_url_set="+("yes" if (os.getenv("LLM_CLOUD_BASE_URL") or "").strip() else "no"))
-'
+    # Quoted heredoc keeps Python quotes intact. docker exec -i is required so stdin reaches the container.
+    docker exec -i "$CONTAINER" python - <<'PY'
+import importlib.util
+import os
+
+keys = [
+    "APP_VERSION",
+    "APP_COMMIT_SHA",
+    "APP_BUILD_TIMESTAMP",
+    "APP_ENVIRONMENT",
+    "ORCHESTRATION_ENGINE",
+    "ORCHESTRATION_ALLOW_FALLBACK",
+    "DOCKER_BUILD_TARGET",
+    "LLM_TIER_DEFAULT",
+    "CREWAI_MODEL",
+    "TELEGRAM_POLLING_ENABLED",
+    "TELEGRAM_PROACTIVE_NOTIFY_ENABLED",
+]
+for key in keys:
+    print(f"{key}={os.getenv(key, '')}")
+
+print("crewai_import=" + ("yes" if importlib.util.find_spec("crewai") else "no"))
+for key, label in (
+    ("OPENAI_API_KEY", "openai_api_key_set"),
+    ("OPENAI_BASE_URL", "openai_base_url_set"),
+    ("LLM_LOCAL_BASE_URL", "llm_local_base_url_set"),
+    ("LLM_CLOUD_BASE_URL", "llm_cloud_base_url_set"),
+):
+    print(f"{label}=" + ("yes" if (os.getenv(key) or "").strip() else "no"))
+PY
   else
     echo "container_inspect=UNKNOWN container ${CONTAINER} not found"
   fi

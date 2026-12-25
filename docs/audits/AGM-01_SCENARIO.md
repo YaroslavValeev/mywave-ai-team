@@ -26,6 +26,14 @@
 
 ## Автоматический прогон
 
+Синтаксис shell-скриптов и встроенных Python-фрагментов:
+
+```bash
+bash scripts/agm01_check_scripts.sh
+```
+
+Полный изолированный контур:
+
 ```bash
 bash scripts/agm01_isolated_contour.sh
 ```
@@ -34,7 +42,7 @@ bash scripts/agm01_isolated_contour.sh
 
 ```bash
 DATABASE_URL=sqlite:///:memory: OWNER_API_KEY=test_key_for_smoke \
-  python3 -m pytest tests/test_agm01_acceptance.py tests/test_e2e_api_flow.py -q --tb=short
+  python3 -m pytest tests/test_agm01_acceptance.py tests/test_agm01_scripts.py tests/test_e2e_api_flow.py -q --tb=short
 ```
 
 ## Каноническая последовательность
@@ -53,6 +61,24 @@ DATABASE_URL=sqlite:///:memory: OWNER_API_KEY=test_key_for_smoke \
 ## Ручной Approve владельца
 
 Автотест может вызвать `/approve` как контракт API. Критерий письма требует **отдельное человеческое нажатие**.
+
+Скрипт ручного Approve запускается **только из чистой изолированной копии** репозитория:
+
+- в корне копии нет `.env`, `.env.local`, `.env.server.local` и других реальных env-файлов (`.env.example` допустим);
+- в окружении нет боевых токенов: `TELEGRAM_BOT_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`, `CURSOR_API_KEY`, `OPENAI_API_KEY` и связанных ключей;
+- `OWNER_API_KEY`, если задан, равен только локальному `agm01-local-only`;
+- `APP_ENVIRONMENT` не равен `production`;
+- `DATABASE_URL`, если задан, указывает только на SQLite.
+
+Если условие нарушено, скрипт завершается с кодом 2 и **не** поднимает dashboard. Сначала уберите `.env` и токены из этой копии. Не копируйте production `.env` в тестовый контур.
+
+Предпроверка без запуска сервера:
+
+```bash
+bash scripts/agm01_owner_manual_approve.sh --guard-only
+```
+
+Запуск dashboard:
 
 ```bash
 bash scripts/agm01_owner_manual_approve.sh
