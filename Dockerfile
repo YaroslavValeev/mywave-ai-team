@@ -18,14 +18,28 @@ COPY requirements.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 FROM deps-lite AS lite
+ARG APP_VERSION=dev
+ARG APP_COMMIT_SHA=unknown
 ARG APP_BUILD_TIMESTAMP=unknown
+ENV APP_VERSION=${APP_VERSION}
+ENV APP_COMMIT_SHA=${APP_COMMIT_SHA}
 ENV APP_BUILD_TIMESTAMP=${APP_BUILD_TIMESTAMP}
+LABEL org.opencontainers.image.version=${APP_VERSION} \
+      org.opencontainers.image.revision=${APP_COMMIT_SHA} \
+      org.opencontainers.image.created=${APP_BUILD_TIMESTAMP}
 COPY . .
 CMD ["python", "-m", "app.main"]
 
 FROM deps-full AS full
+ARG APP_VERSION=dev
+ARG APP_COMMIT_SHA=unknown
 ARG APP_BUILD_TIMESTAMP=unknown
+ENV APP_VERSION=${APP_VERSION}
+ENV APP_COMMIT_SHA=${APP_COMMIT_SHA}
 ENV APP_BUILD_TIMESTAMP=${APP_BUILD_TIMESTAMP}
+LABEL org.opencontainers.image.version=${APP_VERSION} \
+      org.opencontainers.image.revision=${APP_COMMIT_SHA} \
+      org.opencontainers.image.created=${APP_BUILD_TIMESTAMP}
 COPY . .
 CMD ["python", "-m", "app.main"]
 
